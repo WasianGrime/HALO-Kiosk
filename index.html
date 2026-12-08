@@ -74,6 +74,18 @@ body.cinema .cine-bar { height: 10.5vh; }
 .cine-count { position: absolute; right: 7vw; bottom: calc(10.5vh + 5vh); margin: 0; font-size: 12px; letter-spacing: 0.3em; color: rgba(244,241,234,0.55); font-variant-numeric: tabular-nums; }
 .cine-exit { position: absolute; top: calc(10.5vh + 20px); right: 28px; font: inherit; font-size: 13px; font-weight: 700; color: #F4F1EA; background: rgba(0,0,0,0.45); border: 1px solid rgba(244,241,234,0.25); border-radius: 999px; padding: 9px 16px; cursor: pointer; opacity: 0; transition: opacity 0.4s ease; }
 .cine.awake .cine-exit { opacity: 1; }
+body.cine-auto .cine-exit { display: none; }
+.cine-hint { position: absolute; left: 0; right: 0; bottom: calc(10.5vh / 2 - 8px); margin: 0; text-align: center; font-size: 12px; font-weight: 700; letter-spacing: 0.34em; text-transform: uppercase; color: rgba(244,241,234,0.7); opacity: 0; transition: opacity 0.6s ease; pointer-events: none; }
+body.cine-auto .cine-hint { opacity: 1; animation: cineHint 2.6s ease-in-out infinite; }
+@keyframes cineHint { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.9; } }
+body.cine-intro > header.nav { animation: introNav 0.9s cubic-bezier(.2,.7,.2,1) 0.15s both; }
+body.cine-intro .stage-tools .tools, body.cine-intro .stage-tools .hint { animation: introRail 0.9s cubic-bezier(.2,.7,.2,1) 0.45s both; }
+body.cine-intro .stage-copy { animation: introCopy 1s cubic-bezier(.2,.7,.2,1) 0.3s both; }
+body.cine-intro .stage-status { animation: introCopy 1s ease 0.6s both; }
+@keyframes introNav { from { transform: translateY(-100%); opacity: 0; } }
+@keyframes introRail { from { transform: translateX(-40px); opacity: 0; } }
+@keyframes introCopy { from { transform: translateY(14px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { body.cine-intro > header.nav, body.cine-intro .stage-tools .tools, body.cine-intro .stage-tools .hint, body.cine-intro .stage-copy, body.cine-intro .stage-status { animation: none; } body.cine-auto .cine-hint { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .cine-grain { animation: none; } }
 .stage canvas.over-screen { cursor: pointer; }
 .stage-copy { position: absolute; z-index: 2; left: 0; right: 0; top: 0; padding-top: 28px; text-align: center; pointer-events: none; display: flex; flex-direction: column; align-items: center; }
@@ -223,6 +235,7 @@ footer.site .in { max-width: 1440px; margin: 0 auto; padding-block: 18px 28px; d
         <div class="cine-cap" id="cineCap"><p class="k" id="cineKicker"></p><p class="t" id="cineTitle"></p></div>
         <p class="cine-count" id="cineCount"></p>
         <button type="button" class="cine-exit" id="cineExit">Exit cinematic &middot; Esc</button>
+        <p class="cine-hint" id="cineHint">Move or click to explore</p>
       </div>
       <canvas id="towerCanvas" role="img" aria-label="3D model of the HALO kiosk tower with a live kiosk screen on each of its six sides. Click a screen to use it."></canvas>
       <div class="no-gl" id="noGl" hidden>
@@ -2278,7 +2291,7 @@ class Component extends DCLogic {
       spin += (spinGoal - spin) * (1 - Math.exp(-dt * 2.5));
       if (Math.abs(spin) > 1e-4) goal.yaw += spin * dt;
       if (cine) cineStep(dt);
-      const k = cine ? 1 : 1 - Math.exp(-dt * 9);
+      const k = cine ? 1 : 1 - Math.exp(-dt * (performance.now() < glideUntil ? 2.4 : 9));
       let moving = false;
       for (const key of ['yaw', 'pitch', 'dist', 'ty', 'sy', 'sx']) {
         const d = goal[key] - cam[key];
@@ -2451,20 +2464,28 @@ class Component extends DCLogic {
     }
     let wakeTimer = 0;
     function wakeUI() { cineEl.classList.add('awake'); clearTimeout(wakeTimer); wakeTimer = setTimeout(() => cineEl.classList.remove('awake'), 2200); }
-    function startCine() {
+    let glideUntil = 0, introTimer = 0;
+    function startCine(auto) {
       if (cine) return;
+      auto = auto === true;
       if (typeof closePanel === 'function' && !document.getElementById('kioskPanel').hidden) closePanel();
       if (sim.on) setSim(false);
       setSpin(false); setClose(false); vel = 0; hover = -1;
-      cine = { sx: (window.innerWidth / Math.max(1, window.innerHeight)) > 1.2 ? 0.3 : 0, t: 0, i: 0, last: performance.now(), shots: cineShots(), yaw0: null, capShown: false, alarmed: false };
-      document.body.classList.add('cinema'); cineEl.setAttribute('aria-hidden', 'false');
-      try { if (document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {}
-      wakeUI(); dirty = true;
+      document.body.classList.remove('cine-intro');
+      document.body.classList.add('cinema'); document.body.classList.toggle('cine-auto', auto);
+      resize(); computeFit();
+      cine = { auto, started: performance.now(), sx: (window.innerWidth / Math.max(1, window.innerHeight)) > 1.2 ? 0.3 : 0, t: 0, i: 0, last: performance.now(), shots: cineShots(), yaw0: null, capShown: false, alarmed: false };
+      cineEl.setAttribute('aria-hidden', 'false');
+      if (!auto) { try { if (document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {} wakeUI(); }
+      dirty = true;
     }
     function stopCine() {
       if (!cine) return;
       setAlarm(false); cine = null;
-      document.body.classList.remove('cinema'); cineEl.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('cinema', 'cine-auto'); cineEl.setAttribute('aria-hidden', 'true');
+      document.body.classList.add('cine-intro'); clearTimeout(introTimer);
+      introTimer = setTimeout(() => document.body.classList.remove('cine-intro'), 1800);
+      glideUntil = performance.now() + 1800;
       cineCap.classList.remove('show'); cineFade.style.opacity = '0';
       try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); } catch (e) {}
       goal.yaw = near(START.yaw, cam.yaw); goal.pitch = START.pitch; goal.dist = fitDist; goal.ty = 4; goal.sy = BASE_SY; goal.sx = 0; userZoomed = false;
@@ -2477,7 +2498,17 @@ class Component extends DCLogic {
     document.addEventListener('keydown', (e) => { if (cine && (e.key === 'Escape' || e.key === 'Esc')) stopCine(); });
     document.addEventListener('fullscreenchange', () => { if (cine && !document.fullscreenElement && cine.fsWas) stopCine(); if (cine && document.fullscreenElement) cine.fsWas = true; });
     window.addEventListener('hashchange', () => { if (cine) stopCine(); });
-    setSpin(!reduce); // spin gently when the page first opens; any drag, click or Reset stops it
+    // attract mode: leave on the first real move, click, tap, scroll or key
+    let firstPt = null;
+    const leaveAuto = () => { if (cine && cine.auto && performance.now() - cine.started > 700) stopCine(); };
+    document.addEventListener('pointermove', (e) => {
+      if (!cine || !cine.auto) { firstPt = null; return; }
+      if (!firstPt) { firstPt = [e.clientX, e.clientY]; return; }
+      if (Math.hypot(e.clientX - firstPt[0], e.clientY - firstPt[1]) > 14) leaveAuto();
+    });
+    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((t) => document.addEventListener(t, leaveAuto, { passive: true }));
+    if (!reduce && (location.hash === '' || location.hash === '#' || location.hash === '#kiosk')) startCine(true);
+    else setSpin(!reduce); // spin gently when the page first opens; any drag, click or Reset stops it
     return { wake() { dirty = true; }, setPanel(on) { panelOpen = on; dirty = true; }, update, facing: () => facingScreen() };
   })();
 
