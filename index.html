@@ -52,6 +52,29 @@ button:focus-visible, a:focus-visible { outline: 3px solid #3FC1C0; outline-offs
 .stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 120% 90% at 50% 40%, rgba(0,0,0,0) 60%, rgba(0,0,0,0.35) 100%); }
 .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
 .stage canvas.dragging { cursor: grabbing; }
+.stage .tools .cine-btn { background: rgba(255,216,107,0.14); color: #FFE7A3; }
+.stage .tools .cine-btn:hover { background: rgba(255,216,107,0.26); }
+.cine { position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: 0; transition: opacity 0.8s ease; }
+body.cinema .cine { opacity: 1; pointer-events: auto; cursor: none; }
+body.cinema .cine.awake { cursor: default; }
+body.cinema > header.nav, body.cinema .stage-copy, body.cinema .stage-tools, body.cinema .stage-status, body.cinema #kioskPanel, body.cinema footer { display: none !important; }
+body.cinema .stage { position: fixed; inset: 0; z-index: 100; min-height: 0; background: radial-gradient(ellipse 55% 60% at 50% 48%, #2B3C44 0%, #18242C 45%, #080D11 100%); }
+.cine-bar { position: absolute; left: 0; right: 0; height: 0; background: #000; transition: height 1.1s cubic-bezier(.7,0,.2,1); }
+.cine-bar.top { top: 0; } .cine-bar.bottom { bottom: 0; }
+body.cinema .cine-bar { height: 10.5vh; }
+.cine-vignette { position: absolute; inset: 0; background: radial-gradient(ellipse 75% 70% at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.55) 100%); }
+.cine-grain { position: absolute; inset: -50%; opacity: 0.07; mix-blend-mode: overlay; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); animation: cineGrain 0.9s steps(6) infinite; }
+@keyframes cineGrain { 0% { transform: translate(0,0); } 25% { transform: translate(-6%,4%); } 50% { transform: translate(5%,-5%); } 75% { transform: translate(-3%,-6%); } 100% { transform: translate(4%,5%); } }
+.cine-fade { position: absolute; inset: 0; background: #000; opacity: 0; }
+.cine-shade { position: absolute; inset: 0; background: linear-gradient(20deg, rgba(0,0,0,0.62) 0%, rgba(0,0,0,0.25) 32%, rgba(0,0,0,0) 55%); }
+.cine-cap { position: absolute; left: 7vw; bottom: calc(10.5vh + 5vh); max-width: 46vw; opacity: 0; transform: translateY(12px); transition: opacity 0.9s ease, transform 1.2s cubic-bezier(.2,.7,.2,1); }
+.cine-cap.show { opacity: 1; transform: none; }
+.cine-cap .k { margin: 0 0 10px; font-size: 13px; font-weight: 700; letter-spacing: 0.32em; text-transform: uppercase; color: #FFD86B; }
+.cine-cap .t { margin: 0; font-family: var(--display); font-size: clamp(26px, 3.4vw, 52px); line-height: 1.12; color: #F4F1EA; text-shadow: 0 2px 24px rgba(0,0,0,0.6); }
+.cine-count { position: absolute; right: 7vw; bottom: calc(10.5vh + 5vh); margin: 0; font-size: 12px; letter-spacing: 0.3em; color: rgba(244,241,234,0.55); font-variant-numeric: tabular-nums; }
+.cine-exit { position: absolute; top: calc(10.5vh + 20px); right: 28px; font: inherit; font-size: 13px; font-weight: 700; color: #F4F1EA; background: rgba(0,0,0,0.45); border: 1px solid rgba(244,241,234,0.25); border-radius: 999px; padding: 9px 16px; cursor: pointer; opacity: 0; transition: opacity 0.4s ease; }
+.cine.awake .cine-exit { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .cine-grain { animation: none; } }
 .stage canvas.over-screen { cursor: pointer; }
 .stage-copy { position: absolute; z-index: 2; left: 0; right: 0; top: 0; padding-top: 28px; text-align: center; pointer-events: none; display: flex; flex-direction: column; align-items: center; }
 .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: 0.14em; color: var(--crimson); text-transform: uppercase; margin: 0; }
@@ -193,6 +216,14 @@ footer.site .in { max-width: 1440px; margin: 0 auto; padding-block: 18px 28px; d
   <!-- ===== Kiosk (3D) ===== -->
   <section data-view="kiosk" class="kiosk-view" aria-label="3D kiosk">
     <div class="stage" id="stage">
+      <div class="cine" id="cine" aria-hidden="true">
+        <div class="cine-vignette"></div><div class="cine-shade"></div><div class="cine-grain"></div>
+        <div class="cine-fade" id="cineFade"></div>
+        <div class="cine-bar top"></div><div class="cine-bar bottom"></div>
+        <div class="cine-cap" id="cineCap"><p class="k" id="cineKicker"></p><p class="t" id="cineTitle"></p></div>
+        <p class="cine-count" id="cineCount"></p>
+        <button type="button" class="cine-exit" id="cineExit">Exit cinematic &middot; Esc</button>
+      </div>
       <canvas id="towerCanvas" role="img" aria-label="3D model of the HALO kiosk tower with a live kiosk screen on each of its six sides. Click a screen to use it."></canvas>
       <div class="no-gl" id="noGl" hidden>
         <p>This browser can’t show the 3D tower.</p>
@@ -210,6 +241,7 @@ footer.site .in { max-width: 1440px; margin: 0 auto; padding-block: 18px 28px; d
       <div class="stage-tools">
         <div class="tools" role="toolbar" aria-label="3D view controls" aria-orientation="vertical">
           <button type="button" id="openPanelBtn" class="primary">Open kiosk screen</button>
+          <button type="button" id="cineBtn" class="cine-btn"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px;margin-right:6px"><path d="M8 5v14l11-7z" fill="currentColor"></path></svg>Cinematic mode</button>
           <span class="sep" aria-hidden="true"></span>
           <button type="button" id="closeUpBtn" aria-pressed="false">Close-up</button>
           <button type="button" id="resetView">Reset view</button>
@@ -1752,7 +1784,7 @@ class Component extends DCLogic {
     // ---- camera: everything eases toward a goal, so motion is smooth
     const START = { yaw: 0.52, pitch: 0.24 };
     const BASE_SY = -0.07, SCREEN_Y = (yTop + yBot) / 2 + 1;
-    const cam = { yaw: START.yaw, pitch: START.pitch, dist: 215, ty: 4, sy: BASE_SY };
+    const cam = { yaw: START.yaw, pitch: START.pitch, dist: 215, ty: 4, sy: BASE_SY, sx: 0 };
     const goal = Object.assign({}, cam);
     let fitDist = 215, vel = 0, spin = 0, spinGoal = 0, dirty = true, panelOpen = false, closeUp = false, userZoomed = false, firstFit = true;
     let VP = null, eye = [0, 0, 0], hover = -1;
@@ -1770,7 +1802,7 @@ class Component extends DCLogic {
     function matrices() {
       const asp = canvas.width / canvas.height;
       eye = [cam.dist * Math.cos(cam.pitch) * Math.sin(cam.yaw), cam.ty + cam.dist * Math.sin(cam.pitch), cam.dist * Math.cos(cam.pitch) * Math.cos(cam.yaw)];
-      const T = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, cam.sy, 0, 1];
+      const T = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, cam.sx, cam.sy, 0, 1];
       const fov = asp < 0.8 ? 0.78 : 0.62;
       VP = mul(T, mul(persp(fov, asp, 10, 900), lookAt(eye, [0, cam.ty, 0], up)));
     }
@@ -2245,9 +2277,10 @@ class Component extends DCLogic {
       if (!(drag && drag.moved) && Math.abs(vel) > 1e-4) { goal.yaw += vel * dt; vel *= Math.exp(-dt * 3.2); }
       spin += (spinGoal - spin) * (1 - Math.exp(-dt * 2.5));
       if (Math.abs(spin) > 1e-4) goal.yaw += spin * dt;
-      const k = 1 - Math.exp(-dt * 9);
+      if (cine) cineStep(dt);
+      const k = cine ? 1 : 1 - Math.exp(-dt * 9);
       let moving = false;
-      for (const key of ['yaw', 'pitch', 'dist', 'ty', 'sy']) {
+      for (const key of ['yaw', 'pitch', 'dist', 'ty', 'sy', 'sx']) {
         const d = goal[key] - cam[key];
         if (Math.abs(d) > 1e-4) { cam[key] += d * k; moving = true; } else cam[key] = goal[key];
       }
@@ -2308,6 +2341,7 @@ class Component extends DCLogic {
       return best;
     }
     canvas.addEventListener('pointerdown', (e) => {
+      if (cine) return;
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
       canvas.setPointerCapture(e.pointerId);
       if (pts.size === 2) { const [p1, p2] = [...pts.values()]; pinch = { d: Math.hypot(p1.x - p2.x, p1.y - p2.y) }; drag = null; return; }
@@ -2349,6 +2383,7 @@ class Component extends DCLogic {
     canvas.addEventListener('dblclick', (e) => { const hit = pick(e.clientX, e.clientY); if (hit) focusScreen(hit.i); });
     canvas.addEventListener('wheel', (e) => {
       e.preventDefault();
+      if (cine) return;
       const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
       goal.dist = Math.max(85, Math.min(420, goal.dist * Math.exp(dy * 0.0012)));
       userZoomed = true; if (dy > 0) leaveClose();
@@ -2364,6 +2399,84 @@ class Component extends DCLogic {
       goal.yaw = near(START.yaw, cam.yaw); goal.pitch = START.pitch; goal.dist = fitDist; goal.ty = 4; goal.sy = BASE_SY;
     });
     document.getElementById('simBtn').addEventListener('click', () => setSim(!sim.on));
+
+    // ---- cinematic mode: a looping, scripted camera tour with captions
+    let cine = null;
+    const cineEl = document.getElementById('cine'), cineFade = document.getElementById('cineFade'), cineCap = document.getElementById('cineCap');
+    const cineKicker = document.getElementById('cineKicker'), cineTitle = document.getElementById('cineTitle'), cineCount = document.getElementById('cineCount');
+    const smooth = (u) => u < 0 ? 0 : u > 1 ? 1 : u * u * u * (u * (u * 6 - 15) + 10);
+    const faceYaw = (i) => Math.atan2(screens[i].n[0], screens[i].n[2]);
+    function cineShots() {
+      const F = fitDist, S = SCREEN_Y, top = HALO_Y, f0 = faceYaw(0), f2 = faceYaw(2), f4 = faceYaw(4);
+      return [
+        { d: 8, k: 'HALO', t: 'A live wait-time tower for the ER waiting room', a: { yaw: f0 - 1.1, pitch: 0.06, dist: F * 1.3, ty: 2, sy: -0.02 }, b: { yaw: f0 - 0.3, pitch: 0.14, dist: F * 0.92, ty: 6, sy: -0.02 } },
+        { d: 7, k: 'Seen from every seat', t: 'Six screens, one on every side', a: { yaw: f2 + 0.55, pitch: -0.5, dist: 135, ty: top - 12, sy: 0.12 }, b: { yaw: f2 - 0.2, pitch: -0.62, dist: 112, ty: top - 6, sy: 0.1 } },
+        { d: 7, k: 'The halo', t: 'A glow you can find from across the room', a: { yaw: f4 - 0.7, pitch: 0.28, dist: 118, ty: top - 2, sy: 0.02 }, b: { yaw: f4 + 0.55, pitch: 0.5, dist: 98, ty: top - 4, sy: 0.02 } },
+        { d: 7, k: 'Live wait list', t: 'Every wait, and the reason it changed', a: { yaw: f0 + 0.32, pitch: 0.05, dist: 175, ty: S + 4, sy: 0.08 }, b: { yaw: f0 + 0.04, pitch: 0.03, dist: 108, ty: S + 8, sy: 0.08 } },
+        { d: 6, k: 'Up close', t: 'Each side works on its own', a: { yaw: f0 - 0.1, pitch: 0.02, dist: 96, ty: yTop - 9, sy: 0.04 }, b: { yaw: f0 + 0.12, pitch: 0.06, dist: 92, ty: yBot + 12, sy: 0.04 } },
+        { d: 8, k: 'Call for help', t: 'One tap, and the halo turns red on every side', alarm: true, a: { yaw: f2 - 0.9, pitch: 0.4, dist: F * 0.78, ty: 8, sy: -0.02 }, b: { yaw: f2 + 0.3, pitch: 0.26, dist: F * 0.66, ty: 10, sy: -0.02 } },
+        { d: 8, k: 'HALO', t: 'Same information, on the tower and on every phone', a: { yaw: f4 - 0.4, pitch: 0.78, dist: F * 1.1, ty: 0, sy: -0.04 }, b: { yaw: f4 + 0.6, pitch: 1.02, dist: F * 1.6, ty: -4, sy: -0.02 } },
+      ];
+    }
+    function setAlarm(on) {
+      if (on && kiosk.state.mode !== 'help') { cine.alarmed = true; kiosk.setState({ mode: 'help', helpTick: kiosk.state.tick, muted: true, playing: false, videoOpen: false }); }
+      if (!on && cine && cine.alarmed) { cine.alarmed = false; kiosk.setState({ mode: 'normal' }); }
+    }
+    function cineStep(dt) {
+      const shots = cine.shots;
+      const now = performance.now(); cine.t += Math.min(0.25, (now - cine.last) / 1000); cine.last = now;
+      let sh = shots[cine.i];
+      if (cine.t >= sh.d) {
+        if (sh.alarm) setAlarm(false);
+        cine.t -= sh.d; cine.i = (cine.i + 1) % shots.length; sh = shots[cine.i];
+        cine.yaw0 = null; cineCap.classList.remove('show'); cine.capShown = false;
+      }
+      if (cine.yaw0 === null) {
+        cine.yaw0 = near(sh.a.yaw, cam.yaw);
+        cineKicker.textContent = sh.k; cineTitle.textContent = sh.t;
+        cineCount.textContent = String(cine.i + 1).padStart(2, '0') + ' / ' + String(shots.length).padStart(2, '0');
+        if (sh.alarm) setAlarm(true);
+      }
+      const u = smooth(cine.t / sh.d);
+      const yawA = cine.yaw0, yawB = yawA + (sh.b.yaw - sh.a.yaw);
+      goal.yaw = cam.yaw = yawA + (yawB - yawA) * u;
+      for (const key of ['pitch', 'dist', 'ty', 'sy']) goal[key] = cam[key] = sh.a[key] + (sh.b[key] - sh.a[key]) * u;
+      goal.sx = cam.sx = cine.sx;
+      // fade through black at each cut, caption in the middle of the shot
+      const edge = Math.min(cine.t, sh.d - cine.t);
+      cineFade.style.opacity = String(Math.max(0, 1 - edge / 0.7));
+      const showCap = cine.t > 0.9 && cine.t < sh.d - 1.0;
+      if (showCap !== cine.capShown) { cine.capShown = showCap; cineCap.classList.toggle('show', showCap); }
+      dirty = true;
+    }
+    let wakeTimer = 0;
+    function wakeUI() { cineEl.classList.add('awake'); clearTimeout(wakeTimer); wakeTimer = setTimeout(() => cineEl.classList.remove('awake'), 2200); }
+    function startCine() {
+      if (cine) return;
+      if (typeof closePanel === 'function' && !document.getElementById('kioskPanel').hidden) closePanel();
+      if (sim.on) setSim(false);
+      setSpin(false); setClose(false); vel = 0; hover = -1;
+      cine = { sx: (window.innerWidth / Math.max(1, window.innerHeight)) > 1.2 ? 0.3 : 0, t: 0, i: 0, last: performance.now(), shots: cineShots(), yaw0: null, capShown: false, alarmed: false };
+      document.body.classList.add('cinema'); cineEl.setAttribute('aria-hidden', 'false');
+      try { if (document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {}
+      wakeUI(); dirty = true;
+    }
+    function stopCine() {
+      if (!cine) return;
+      setAlarm(false); cine = null;
+      document.body.classList.remove('cinema'); cineEl.setAttribute('aria-hidden', 'true');
+      cineCap.classList.remove('show'); cineFade.style.opacity = '0';
+      try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); } catch (e) {}
+      goal.yaw = near(START.yaw, cam.yaw); goal.pitch = START.pitch; goal.dist = fitDist; goal.ty = 4; goal.sy = BASE_SY; goal.sx = 0; userZoomed = false;
+      dirty = true;
+    }
+    document.getElementById('cineBtn').addEventListener('click', startCine);
+    document.getElementById('cineExit').addEventListener('click', stopCine);
+    cineEl.addEventListener('mousemove', wakeUI);
+    cineEl.addEventListener('click', (e) => { if (e.target === cineEl || !e.target.closest('.cine-exit')) wakeUI(); });
+    document.addEventListener('keydown', (e) => { if (cine && (e.key === 'Escape' || e.key === 'Esc')) stopCine(); });
+    document.addEventListener('fullscreenchange', () => { if (cine && !document.fullscreenElement && cine.fsWas) stopCine(); if (cine && document.fullscreenElement) cine.fsWas = true; });
+    window.addEventListener('hashchange', () => { if (cine) stopCine(); });
     setSpin(!reduce); // spin gently when the page first opens; any drag, click or Reset stops it
     return { wake() { dirty = true; }, setPanel(on) { panelOpen = on; dirty = true; }, update, facing: () => facingScreen() };
   })();
