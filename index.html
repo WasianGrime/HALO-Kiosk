@@ -202,6 +202,20 @@ body.cine-intro .stage-status { animation: introCopy 1s ease 0.6s both; }
 .tiers { display: flex; flex-wrap: wrap; gap: 8px; }
 .tiers span { font-weight: 700; font-size: 14px; padding: 4px 10px; border-radius: 6px; }
 .sources { font-size: 15px; color: var(--muted); }
+.portfolio-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; background: var(--paper); border-radius: 14px; padding: 20px 22px; }
+.portfolio-cta p { margin: 4px 0 0; font-size: 15px; color: #2E3E47; max-width: 60ch; }
+.portfolio-cta h3 { margin: 0; }
+.process { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; counter-reset: step; }
+.process li { counter-increment: step; background: var(--paper); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 6px; }
+.process li::before { content: counter(step); width: 28px; height: 28px; border-radius: 14px; background: var(--crimson); color: #FFFFFF; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center; }
+.process h3 { margin: 4px 0 0; font-size: 17px; }
+.process p { margin: 0; font-size: 15px; color: #2E3E47; }
+.test-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; }
+.test-stats div { background: var(--paper); border-radius: 14px; padding: 16px 18px; }
+.test-stats b { display: block; font-family: var(--display); font-size: 30px; color: var(--crimson); font-variant-numeric: tabular-nums; }
+.test-stats span { font-size: 14px; color: var(--muted); }
+.fixes { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
+.fixes li { font-size: 15px; color: #2E3E47; }
 footer.site { border-top: 1px solid var(--wall-deep); }
 footer.site .in { max-width: 1440px; margin: 0 auto; padding-block: 18px 28px; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; font-size: 14px; color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
@@ -340,15 +354,62 @@ footer.site .in { max-width: 1440px; margin: 0 auto; padding-block: 18px 28px; d
       <div class="fact"><h3>Scan or tap</h3><p>Scan the QR code, or hold your phone over the tap pad like paying with your phone, to get the same page.</p></div>
       <div class="fact"><h3>Private by design</h3><p>Screens show ticket numbers and triage levels only, never names or reasons for the visit.</p></div>
     </div>
+    <div class="portfolio-cta">
+      <div>
+        <h3>Read the full design portfolio</h3>
+        <p>Ten pages on how HALO came together: our ER research, three early concepts, the cardboard prototype, user testing and what we changed because of it.</p>
+      </div>
+      <a class="btn btn-primary" href="docs/HALO-design-portfolio.pdf" target="_blank" rel="noopener">Open portfolio (PDF)</a>
+    </div>
+
+    <div>
+      <p class="eyebrow">Design process</p>
+      <h2 class="title" style="font-size: clamp(28px, 3.4vw, 40px)">From waiting rooms to a working tower</h2>
+    </div>
+    <ol class="process">
+      <li><h3>Research</h3><p>Three of us wrote up our own ER visits (a deep cut, a likely broken ankle, vomiting blood) using the same 10 questions, and we interviewed someone who has been to the ER many times. The pattern: nobody knows the wait, nobody explains who goes first, and updates only come when you ask.</p></li>
+      <li><h3>Three concepts</h3><p>A QR check-in ticket, a four-sided touchscreen kiosk, and a scan-from-your-seat wall screen. Classmates found the kiosk easiest to use and most self-explanatory, but worried about cost.</p></li>
+      <li><h3>One system</h3><p>We combined them: the kiosk tower is the core because it works for everyone, the QR ticket became the phone page, and Notify Nurse became Call for help on both screens.</p></li>
+      <li><h3>Cardboard prototype</h3><p>A hand-drawn cardboard tower people could hold and turn, built fast and cheap so we could test the idea before building anything digital.</p></li>
+      <li><h3>Website and 3D print</h3><p>The clickable tower on this site and a 3D-printed model, with the same live information on every side and on each patient’s phone.</p></li>
+    </ol>
+
     <div class="split">
       <div class="copy">
-        <h3>How we got here</h3>
-        <p>We compared three concepts: a QR check-in ticket, the HALO kiosk, and a scan-from-your-seat live queue. The kiosk works for everyone, phone or not, so it became the core. From the other two we took the phone page and the nurse alert. Classmates rated the kiosk strongest but worried about cost, so the phone page lets one tower reach the whole room.</p>
+        <h3>What testing showed</h3>
+        <p>Three first-time users each tried the same two tasks on this website while one of us timed them and noted where they paused.</p>
+        <div class="test-stats">
+          <div><b>0:41</b><span>average time to find their wait</span></div>
+          <div><b>1:06</b><span>average time to call for help, then move to their phone</span></div>
+        </div>
       </div>
+      <div class="copy">
+        <h3>What we changed</h3>
+        <ul class="fixes">
+          <li><b>Text was too small.</b> Clicking a screen now zooms in on it.</li>
+          <li><b>“Level 4” meant nothing.</b> Every row now says the word, like “4 · Less urgent.”</li>
+          <li><b>Unsure after Call for help.</b> The screen now says “Stay here, a nurse is coming” and has a clear cancel button.</li>
+          <li><b>Couldn’t find the phone view.</b> A “Get this on your phone” button is now on the kiosk.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="split">
+      <div class="copy">
+        <h3>What we learned</h3>
+        <p>Patients don’t need a shorter wait as much as an honest one. Knowing roughly how long, and why it changed, is what calms people down. And what people say can differ from what they do: everyone said they’d use their phone, but they couldn’t find the phone view until we put a button right on the screen.</p>
+      </div>
+      <div class="copy">
+        <h3>What’s next</h3>
+        <p>Retest the help-and-phone task to check the fixes made it faster, and test with older patients and people without phones, the group the tower is built for.</p>
+      </div>
+    </div>
+
+    <div class="split">
       <div class="copy">
         <h3>The tower</h3>
         <p>The 3D model on the Kiosk page is rebuilt from our PrusaSlicer print file: a 79 mm hexagonal tower on a stepped base, with a halo ring on top and a screen on each of its six sides.</p>
-        <p><a href="docs/HALO-concept-system-2-pages.pdf">2-page concept summary (PDF)</a> · <a href="docs/HALO-concept-system-4-pages.pdf">4-page concept write-up (PDF)</a> · <a href="model/HALO-kiosk-tower.bgcode">Print file (.bgcode)</a></p><p><a href="https://github.com/WasianGrime/HALO-Kiosk">Project on GitHub</a></p>
+        <p><a href="docs/HALO-design-portfolio.pdf">Design portfolio (PDF)</a> · <a href="docs/HALO-concept-system-2-pages.pdf">2-page concept summary (PDF)</a> ·<a href="docs/HALO-concept-system-4-pages.pdf">4-page concept write-up (PDF)</a> · <a href="model/HALO-kiosk-tower.bgcode">Print file (.bgcode)</a></p><p><a href="https://github.com/WasianGrime/HALO-Kiosk">Project on GitHub</a></p>
       </div>
     </div>
     <p class="sources"><b>Sources:</b> DePaul University, study on announcing ER wait times (2021). Israel National Institute for Health Policy Research, personalized and dynamic information in the ER.</p>
@@ -356,7 +417,7 @@ footer.site .in { max-width: 1440px; margin: 0 auto; padding-block: 18px 28px; d
 </main>
 
 <footer class="site gutter">
-  <div class="in"><span>[TEAM NAMES] · ER Wait-Time Concept</span><span>Student project. Not affiliated with or endorsed by IU Health, and not connected to a real hospital system. All tickets, times and places are examples.</span></div>
+  <div class="in"><span>Advik, Daniel, Josh &amp; Tyler · I-245 · ER Wait-Time Concept</span><span>Student project. Not affiliated with or endorsed by IU Health, and not connected to a real hospital system. All tickets, times and places are examples.</span></div>
 </footer>
 
 <template id="kioskTpl"><div style="width: 920px; height: 2110px; box-sizing: border-box; background: #D9DEDB; font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; color: #12232E; display: flex; flex-direction: column; align-items: center; padding-top: 48px">
